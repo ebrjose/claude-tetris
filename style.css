@@ -85,6 +85,76 @@ body {
   border-radius: 4px;
 }
 
+/* ---- Skin selector ---- */
+#skin-select {
+  background: #22223a;
+  border: 1px solid #3a3a5a;
+  border-radius: 4px;
+  color: #cfcfe6;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  width: 100%;
+}
+
+#skin-select:focus {
+  outline: none;
+  border-color: #7aa2f7;
+}
+
+/* ---- Temas visuales / skins (page-level) ---- */
+body[data-skin="neon"] {
+  background: #000000;
+  color: #e8faff;
+}
+
+body[data-skin="neon"] .game-title {
+  color: #00e5ff;
+  text-shadow: 0 0 24px rgba(0, 229, 255, 0.8);
+}
+
+body[data-skin="neon"] #board,
+body[data-skin="neon"] #next-canvas {
+  background: #050505;
+  border-color: #00e5ff;
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+}
+
+body[data-skin="neon"] .value {
+  color: #00e5ff;
+}
+
+body[data-skin="pastel"] {
+  background: #2b2937;
+  color: #efe9f5;
+}
+
+body[data-skin="pastel"] .game-title {
+  color: #e3c4ec;
+  text-shadow: 0 0 16px rgba(227, 196, 236, 0.5);
+}
+
+body[data-skin="pastel"] #board,
+body[data-skin="pastel"] #next-canvas {
+  background: #3a3748;
+  border-color: #5a5570;
+}
+
+body[data-skin="pastel"] .value {
+  color: #e3c4ec;
+}
+
+body[data-skin="pixel"] {
+  background: #11131a;
+}
+
+body[data-skin="pixel"] .game-title,
+body[data-skin="pixel"] .value {
+  font-family: 'Courier New', Courier, monospace;
+  color: #7aa2f7;
+}
+
 /* ---- Controles ---- */
 .controls ul {
   list-style: none;

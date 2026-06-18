@@ -15,6 +15,159 @@ const COLORS = [
   '#ffb74d', // L - orange
 ];
 
+// ---- Temas visuales / skins ----
+// Each theme provides a color palette (indexed 1-7, null at 0) and a
+// drawBlock(context, x, y, colorIndex, size, alpha) routine.
+const THEMES = {
+  retro: {
+    name: 'Retro',
+    colors: COLORS,
+    drawBlock(context, x, y, colorIndex, size, alpha) {
+      const color = this.colors[colorIndex];
+      context.globalAlpha = alpha ?? 1;
+      context.fillStyle = color;
+      context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+      // highlight
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+      context.globalAlpha = 1;
+    },
+  },
+  neon: {
+    name: 'Neon',
+    colors: [
+      null,
+      '#00e5ff', // I
+      '#ffea00', // O
+      '#d500f9', // T
+      '#00e676', // S
+      '#ff1744', // Z
+      '#2979ff', // J
+      '#ff9100', // L
+    ],
+    drawBlock(context, x, y, colorIndex, size, alpha) {
+      const color = this.colors[colorIndex];
+      context.globalAlpha = alpha ?? 1;
+      context.shadowBlur = 14;
+      context.shadowColor = color;
+      context.fillStyle = color;
+      context.fillRect(x * size + 2, y * size + 2, size - 4, size - 4);
+      // reset shadow so it does not bleed into grid lines / other strokes
+      context.shadowBlur = 0;
+      context.shadowColor = 'transparent';
+      context.globalAlpha = 1;
+    },
+  },
+  pastel: {
+    name: 'Pastel',
+    colors: [
+      null,
+      '#a8e6e3', // I
+      '#fdf3c0', // O
+      '#e3c4ec', // T
+      '#c4e8c9', // S
+      '#f3c4c4', // Z
+      '#c4cdef', // J
+      '#f6dcb8', // L
+    ],
+    drawBlock(context, x, y, colorIndex, size, alpha) {
+      const color = this.colors[colorIndex];
+      context.globalAlpha = alpha ?? 1;
+      // simulated rounded corners
+      const px = x * size + 2;
+      const py = y * size + 2;
+      const s = size - 4;
+      const r = Math.max(3, size * 0.22);
+      context.fillStyle = color;
+      if (typeof context.roundRect === 'function') {
+        context.beginPath();
+        context.roundRect(px, py, s, s, r);
+        context.fill();
+      } else {
+        roundedRectPath(context, px, py, s, s, r);
+        context.fill();
+      }
+      // soft highlight
+      context.fillStyle = 'rgba(255,255,255,0.30)';
+      if (typeof context.roundRect === 'function') {
+        context.beginPath();
+        context.roundRect(px, py, s, s * 0.4, r);
+        context.fill();
+      } else {
+        roundedRectPath(context, px, py, s, s * 0.4, r);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+    },
+  },
+  pixel: {
+    name: 'Pixel art',
+    colors: COLORS,
+    drawBlock(context, x, y, colorIndex, size, alpha) {
+      const color = this.colors[colorIndex];
+      context.globalAlpha = alpha ?? 1;
+      const px = x * size + 1;
+      const py = y * size + 1;
+      const s = size - 2;
+      context.fillStyle = color;
+      context.fillRect(px, py, s, s);
+      // pixel-art texture: light top/left edge, dark bottom/right, center dot grid
+      const edge = Math.max(2, size * 0.12);
+      context.fillStyle = 'rgba(255,255,255,0.35)';
+      context.fillRect(px, py, s, edge);           // top
+      context.fillRect(px, py, edge, s);           // left
+      context.fillStyle = 'rgba(0,0,0,0.30)';
+      context.fillRect(px, py + s - edge, s, edge); // bottom
+      context.fillRect(px + s - edge, py, edge, s); // right
+      // center pixel dot
+      const d = Math.max(2, size * 0.16);
+      context.fillStyle = 'rgba(0,0,0,0.18)';
+      context.fillRect(px + s / 2 - d / 2, py + s / 2 - d / 2, d, d);
+      context.globalAlpha = 1;
+    },
+  },
+};
+
+function roundedRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+const SKIN_KEY = 'tetris.skin';
+
+function loadSkin() {
+  let saved;
+  try {
+    saved = localStorage.getItem(SKIN_KEY);
+  } catch (e) {
+    saved = null;
+  }
+  return THEMES[saved] ? saved : 'retro';
+}
+
+let currentSkin = loadSkin();
+
+function applySkin(skin, persist) {
+  if (!THEMES[skin]) skin = 'retro';
+  currentSkin = skin;
+  document.body.setAttribute('data-skin', skin);
+  if (persist) {
+    try {
+      localStorage.setItem(SKIN_KEY, skin);
+    } catch (e) { /* ignore storage errors */ }
+  }
+  // re-render immediately
+  if (typeof board !== 'undefined' && board) {
+    draw();
+    drawNext();
+  }
+}
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -158,14 +311,8 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  const theme = THEMES[currentSkin] || THEMES.retro;
+  theme.drawBlock(context, x, y, colorIndex, size, alpha);
 }
 
 function drawGrid() {
@@ -300,5 +447,17 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Skin selector ----
+const skinSelect = document.getElementById('skin-select');
+if (skinSelect) {
+  skinSelect.value = currentSkin;
+  skinSelect.addEventListener('change', () => {
+    applySkin(skinSelect.value, true);
+  });
+}
+
+// Apply saved skin to <body> on load (before first render).
+applySkin(currentSkin, false);
 
 init();
