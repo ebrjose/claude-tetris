@@ -41,6 +41,18 @@
             <li><kbd>P</kbd> pausa</li>
           </ul>
         </div>
+
+        <div class="panel-section records">
+          <span class="label">RÉCORDS</span>
+          <table class="records-table" id="records-table-panel">
+            <tbody></tbody>
+          </table>
+          <div class="records-stats">
+            <span>Mejor combo: <strong id="best-combo-panel">0</strong></span>
+            <span>Máx. líneas: <strong id="max-lines-panel">0</strong></span>
+          </div>
+          <button id="reset-records-btn" type="button">Borrar récords</button>
+        </div>
       </aside>
     </div>
 
@@ -48,6 +60,17 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="overlay-name-row" class="overlay-name-row hidden">
+          <input id="name-input" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" />
+          <button id="save-score-btn" type="button">Guardar</button>
+        </div>
+        <table class="records-table" id="records-table-overlay">
+          <tbody></tbody>
+        </table>
+        <div class="records-stats">
+          <span>Mejor combo: <strong id="best-combo-overlay">0</strong></span>
+          <span>Máx. líneas: <strong id="max-lines-overlay">0</strong></span>
+        </div>
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
